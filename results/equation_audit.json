@@ -1,0 +1,15 @@
+{
+  "source": "Vo (2023), DOI 10.55579/jaec.202373.414",
+  "model_kt_from_Eq45_Nm_per_A": 0.8325,
+  "source_kt_from_Eq25_if_IN_is_RMS": 0.593210386901466,
+  "model_Kpw_corrected_from_Eq27": 113.96528304914324,
+  "literal_Eq27_numeric_product_with_Eq25_kt": 56.28148688438869,
+  "Ti_speed_s_Eq26": 75.5,
+  "Ti_d_s_Eq18": 0.028333333333333335,
+  "Ti_q_s_Eq17": 0.028333333333333335,
+  "Iq_1000rpm_09TN_A": 13.639303009152744,
+  "voltage_1000rpm_09TN_V": 72.08873103204077,
+  "torque_at_current_command_limit_Nm": 17.56575,
+  "assumed_minimum_ideal_SVPWM_Vdc_V": 441.67295593006367,
+  "warning": "Không xác nhận quy ước RMS/đỉnh hay Vdc của nguồn; mô hình dùng Eq45 nhất quán và hiệu chỉnh Eq27."
+}

@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "gain_identities": {
+    "Kpw_kt_over_J": true,
+    "Kii_over_Kpq": true
+  },
+  "cases": [
+    {
+      "method": "PI_ZPE",
+      "max_delta_rpm": 4.085620730620576e-14,
+      "max_delta_Iq_A": 4.808696843494609e-13,
+      "command_bounds": true,
+      "stress": {
+        "overshoot_pct": 0.0,
+        "undershoot_pct": 1.2595132099390582,
+        "tail_mae_pct": 1.2443508010750466,
+        "IAE_rpm_s": 5.706992185039853,
+        "iq_peak_A": 15.029302638016418,
+        "iq_tail_pp_A": 2.3036377250207352e-07,
+        "current_command_sat_pct": 4.154948063149211,
+        "voltage_sat_pct": 0.01999975000312496
+      },
+      "noise": {
+        "overshoot_pct": 0.08145398303328832,
+        "undershoot_pct": 11.401388833841164,
+        "tail_mae_pct": 11.188126301125354,
+        "IAE_rpm_s": 1.1777948804945073,
+        "iq_peak_A": 13.755418157894432,
+        "iq_tail_pp_A": 0.4812934988047086,
+        "current_command_sat_pct": 0.28249646879414003,
+        "voltage_sat_pct": 0.01999975000312496
+      }
+    },
+    {
+      "method": "SMC_BL",
+      "max_delta_rpm": 3.907985046680551e-14,
+      "max_delta_Iq_A": 7.904787935331115e-13,
+      "command_bounds": true,
+      "stress": {
+        "overshoot_pct": 0.7701621400498908,
+        "undershoot_pct": 0.37587196843516324,
+        "tail_mae_pct": 0.0,
+        "IAE_rpm_s": 4.479765822573314,
+        "iq_peak_A": 15.31016787418436,
+        "iq_tail_pp_A": 3.019806626980426e-14,
+        "current_command_sat_pct": 3.9774502818714765,
+        "voltage_sat_pct": 0.03999950000624992
+      },
+      "noise": {
+        "overshoot_pct": 5.7936862474482,
+        "undershoot_pct": 4.0759519198273075,
+        "tail_mae_pct": 0.11565830865985675,
+        "IAE_rpm_s": 0.07816740106390511,
+        "iq_peak_A": 14.253177261270977,
+        "iq_tail_pp_A": 1.086063573491769,
+        "current_command_sat_pct": 0.13249834377070285,
+        "voltage_sat_pct": 0.05499931250859364
+      }
+    }
+  ],
+  "scope": "Finite numerical tests, not a proof of global robustness or hardware validation"
+}

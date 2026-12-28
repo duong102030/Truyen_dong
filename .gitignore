@@ -1,0 +1,31 @@
+# Môi trường Python và cấu hình cục bộ
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Tệp biên dịch và bộ nhớ đệm
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.matplotlib_cache/
+
+# Báo cáo độ phủ kiểm thử
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Giữ results/ làm bản kiểm chứng, bỏ qua các lần chạy riêng
+results_*/
+
+# Tệp tạm do trình soạn thảo và hệ điều hành tạo
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

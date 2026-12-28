@@ -1,0 +1,78 @@
+{
+  "project_version": "1.0.0",
+  "engine": "Python RK4 / NumPy, no MATLAB runtime",
+  "created_utc": "2026-10-21T17:07:19.825121+00:00",
+  "command": "all",
+  "elapsed_seconds": 24.242931000015233,
+  "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.5.4",
+  "matplotlib": "3.11.2",
+  "parameters": {
+    "R_s": 0.3,
+    "L_d": 0.0085,
+    "L_q": 0.0085,
+    "Phi_M": 0.185,
+    "n_p": 3,
+    "J_m": 0.0755,
+    "B_m": 0.001,
+    "T_N": 12.5,
+    "I_N": 14.9,
+    "U_N": 180,
+    "P_N": 3900,
+    "n_N": 3000,
+    "f_s": 20000,
+    "I_max": 21.1,
+    "U_max": 255,
+    "dt": 2.5e-05,
+    "stop": 2.0,
+    "load_time": 1.0,
+    "T_i_sw": 0.02,
+    "phi": 0.05,
+    "load_bound": 11.25,
+    "eta": 50,
+    "antiwindup": 2000,
+    "noise_rpm": 0,
+    "noise_hz": 500,
+    "derived": {
+      "sample_time": 5e-05,
+      "k_t": 0.8325,
+      "omega_ci": 12566.370614359173,
+      "omega_cw": 1256.6370614359173,
+      "K_p_d": 106.81415022205299,
+      "K_p_q": 106.81415022205299,
+      "K_i_current": 3769.9111843077517,
+      "K_p_w": 113.96528304914324,
+      "K_i_w": 1.5094739476707715,
+      "k_s": 199.0066225165563
+    }
+  },
+  "metric_windows_s": {
+    "pre": [
+      0,
+      1.0
+    ],
+    "post": [
+      1.0,
+      2.0
+    ],
+    "tail": [
+      1.8,
+      2.0
+    ]
+  },
+  "trace_csv_stride": 20,
+  "npz_contains_all_samples": true,
+  "scope": "Averaged dq model, added assumptions; not exact source SVPWM reproduction",
+  "code_sha256": {
+    "run.py": "fbc6579af65b3830a864f8c701d0a175c602334255dae3b43266fb9d0a09be51",
+    "pmsm\\__init__.py": "61ffee837b4a7feb40bc3a1f491ea5938fadd6960b7736cc6efa53c80b9b6f69",
+    "pmsm\\experiments.py": "59f26a62fb12b502373e64a29d58bcd3742f0afd2a3369d4ecec38d1b1229b51",
+    "pmsm\\html_report.py": "ce5a98ced126295175323e67d345090ec200bd6ab005fa0d454f70027c5a26c3",
+    "pmsm\\metrics.py": "7fdc75bff789274e9c2984e51ed4ef7a070100ead24e216c7228c7e52cbe23b3",
+    "pmsm\\parameters.py": "a3fe8bfd6fc8ecffa7311fda4b88361622c6b63e5b5b9862a1b1d1d07fa1ebcb",
+    "pmsm\\plotting.py": "be9be654b90a6b0bd37b6b9dfe895a0557639595aa40826d893df0e083e596a7",
+    "pmsm\\simulation.py": "de0d983246ee31f7d8bf479c4bb7553c343ba1c5acb7c5515dfb55b5eb061721"
+  },
+  "figures_regenerated_utc": "2026-10-21T17:10:23.088076+00:00",
+  "npz_storage": "Lossless float64, column-contiguous compression, original (N,11) logical shape"
+}
