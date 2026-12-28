@@ -3,6 +3,129 @@
 from html import escape
 from pathlib import Path
 
+from .parameters import TAIL_DURATION_S, Parameters
+from .simulation import METHODS
+
+CASE_METRICS = (
+    ("overshoot_pct", "Quá điều chỉnh khi khởi động", "%"),
+    ("undershoot_pct", "Sụt tốc sau đóng tải", "%"),
+    ("tail_mae_pct", "Sai số tuyệt đối trung bình cuối kỳ", "%"),
+    ("IAE_rpm_s", "Tích phân sai số tuyệt đối (IAE)", "rpm·s"),
+    ("iq_peak_A", "Dòng q đỉnh sau đóng tải", "A"),
+    ("iq_tail_pp_A", "Dòng q đỉnh–đỉnh cuối kỳ", "A"),
+    ("current_command_sat_pct", "Tỉ lệ mẫu bão hòa lệnh dòng", "%"),
+    ("voltage_sat_pct", "Tỉ lệ mẫu bão hòa điện áp", "%"),
+)
+METHOD_LABELS = {METHODS["PI_ZPE"]: "PI ZPE", METHODS["SMC_BL"]: "SMC BL"}
+DISPLAY_DIGITS = 3
+DISPLAY_THRESHOLD = 10 ** -DISPLAY_DIGITS
+
+
+def _number(value: float) -> str:
+    """Hiển thị số đo theo quy ước tiếng Việt, phân biệt số nhỏ với 0."""
+    if 0 < value < DISPLAY_THRESHOLD:
+        return f"&lt; {str(DISPLAY_THRESHOLD).replace('.', ',')}"
+    return f"{value:.{DISPLAY_DIGITS}f}".replace(".", ",")
+
+
+def _case_table(rows: list[dict]) -> str:
+    """Đặt mỗi phương pháp trong một cột để so sánh cùng chỉ tiêu."""
+    headers = "".join(
+        f'<th scope="col">{METHOD_LABELS[row["method_id"]]}</th>' for row in rows
+    )
+    body = []
+    for key, label, unit in CASE_METRICS:
+        values = "".join(f"<td>{_number(row[key])}</td>" for row in rows)
+        body.append(f'<tr><th scope="row">{label} ({unit})</th>{values}</tr>')
+    return (
+        '<table aria-label="Chỉ tiêu đáp ứng"><thead><tr>'
+        f'<th scope="col">Chỉ tiêu</th>{headers}</tr></thead>'
+        f'<tbody>{"".join(body)}</tbody></table>'
+    )
+
+
+def _case_summary(rows: list[dict]) -> str:
+    """So sánh độ sụt tốc khi có đủ hai phương pháp và mốc PI dương."""
+    drops = {row["method_id"]: row["undershoot_pct"] for row in rows}
+    baseline = drops.get(METHODS["PI_ZPE"], 0)
+    if baseline >= DISPLAY_THRESHOLD and METHODS["SMC_BL"] in drops:
+        change = 100 * (drops[METHODS["SMC_BL"]] - baseline) / baseline
+        if change:
+            direction = "thấp" if change < 0 else "cao"
+            return (
+                f"Độ sụt tốc của SMC BL {direction} hơn PI ZPE "
+                f"<strong>{_number(abs(change))}%</strong>."
+            )
+    return "Độ sụt tốc sau đóng tải — " + " · ".join(
+        f"{METHOD_LABELS[method]} {_number(drop)}%" for method, drop in drops.items()
+    )
+
+
+def write_case_html(
+    output: Path, rows: list[dict], figures: list[str], parameters: Parameters
+) -> None:
+    """Ghi báo cáo một điểm làm việc vào index.html.
+
+    Args:
+        output: Thư mục kết quả đã tạo.
+        rows: Một hoặc hai dòng chỉ tiêu của cùng điểm làm việc.
+        figures: Đường dẫn tương đối tới hình tổng hợp hoặc danh sách rỗng.
+        parameters: Tham số của lần chạy hiện tại.
+
+    Raises:
+        OSError: Không ghi được tệp báo cáo.
+    """
+    rpm = rows[0]["rpm_ref"]
+    load = rows[0]["load_fraction"]
+    title = f"Điều khiển tốc độ PMSM ở {rpm:g} rpm".replace(".", ",")
+    conditions = (
+        f"Tải {100 * load:g}% định mức ({load * parameters.T_N:g} N·m)"
+        f" · Đóng tải tại {parameters.load_time:g} s · Mô phỏng {parameters.stop:g} s"
+    ).replace(".", ",")
+    plots = ""
+    if figures:
+        path = escape(figures[0])
+        plots = f"""
+<figure>
+<h2>Đáp ứng theo thời gian</h2>
+<a href="{path}"><img src="{path}" alt="Tốc độ, dòng trục q và mômen điện từ"></a>
+<figcaption>Vạch đứng đánh dấu lúc đóng tải. Đường ngang chấm chỉ tốc độ đặt.</figcaption>
+</figure>"""
+    html = f"""<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<style>
+body{{max-width:900px;margin:32px auto;padding:0 4%;font:16px/1.5 system-ui;color:#183044}}
+header{{border-top:4px solid #1764a0;padding-top:12px}}
+small,footer,figcaption{{font-size:14px;color:#465f73}}
+h1{{font-size:clamp(23px,4vw,32px);line-height:1.2;margin:8px 0}}
+h2{{font-size:20px;margin:20px 0 8px}}
+p{{margin:8px 0}}.result{{background:#edf6fb;padding:12px 16px;margin-top:16px}}
+table{{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}}
+td,th{{padding:7px 12px;text-align:right;border-bottom:1px solid #dce5eb}}
+th:first-child{{text-align:left}}tbody th{{font-weight:400}}
+thead{{background:#183c56;color:white}}tbody tr:nth-child(even){{background:#f5f8fa}}
+figure{{margin:0;break-inside:avoid}}img{{display:block;width:100%}}
+footer{{border-top:1px solid #dce5eb;padding-top:12px;margin-top:20px}}a{{color:#145e91}}
+@media(max-width:540px){{td,th{{padding:7px 4px}}table{{font-size:13px}}}}
+@media print{{body{{margin:0;font-size:10pt}}table{{font-size:9pt}}td,th{{padding:3px}}
+thead{{color:#183044;background:white}}img{{max-height:112mm;object-fit:contain}}
+h1,h2,footer,.result{{margin:4px 0}}small,footer,figcaption{{font-size:9pt}}}}
+</style></head><body>
+<header><small>BÁO CÁO MÔ PHỎNG · MÔ HÌNH d–q</small>
+<h1>{title}</h1><p>{conditions}</p></header>
+<main><p class="result">{_case_summary(rows)}</p>
+<h2>Chỉ tiêu đáp ứng</h2>
+{_case_table(rows)}
+<small>Cuối kỳ tính trên {TAIL_DURATION_S * 1000:g} ms cuối. IAE tính trên toàn bộ mô phỏng.</small>
+{plots}</main>
+<footer><a href="metrics.csv">Số liệu CSV</a> ·
+<a href="run_metadata.json">Thông số mô phỏng</a> ·
+<a href="run_status.json">Trạng thái lần chạy</a></footer>
+</body></html>"""
+    (output / "index.html").write_text(html, encoding="utf-8")
+
 
 def _table(rows):
     if not rows:

@@ -65,10 +65,14 @@ Dùng `--config` để thay tham số. Ví dụ sau áp dụng
 
 ## Tài liệu
 
+- [Phân tích dự án PMSM](docs/Huong_dan_thuyet_trinh_PMSM.md) giải thích
+  nguyên lý điều khiển, từng biểu đồ và cách tính các chỉ tiêu từ dữ liệu gốc.
 - [Thiết kế và mô hình](docs/thiet-ke.md) trình bày kiến trúc, phương trình,
   giả thiết và trình tự cập nhật bộ điều khiển.
 - [Cấu hình và dữ liệu](docs/van-hanh.md) giải thích tham số, cách đọc chỉ tiêu,
   trạng thái chạy và cách xử lý lỗi.
+- [Rà soát dự án](docs/review.md) ghi kết quả chạy lại và các vấn đề
+  liên quan đến tệp đầu ra, thời điểm đóng tải và báo cáo HTML.
 - [Biên bản kiểm chứng](KIEM_CHUNG.md) ghi môi trường, ngưỡng so sánh và
   kết quả kiểm thử.
 

@@ -14,6 +14,8 @@ SPEED_RESPONSE_S = 0.08
 CURRENT_RESPONSE_S = 0.04
 STARTUP_S = 0.65
 DETAIL_S = 0.1
+CASE_PRE_LOAD_S = 0.002
+MILLISECONDS_PER_SECOND = 1000
 
 
 def prepare_plotting(directory: Path) -> ModuleType:
@@ -249,17 +251,38 @@ def plot_case(traces: list[Trace], directory: Path) -> list[str]:
         Đường dẫn PNG tương đối từ trang báo cáo.
     """
     plt = prepare_plotting(directory)
-    fig, axes = plt.subplots(3, 1, figsize=(10, 9), layout="constrained")
-    for trace in traces:
-        for ax, values in zip(axes, (trace.rpm, trace.Iq, trace.torque)):
-            ax.plot(trace.t, values, label=trace.method, linewidth=1)
-    axes[0].set(
-        ylabel="n (rpm)",
-        title=f"Một trường hợp: {trace.rpm_ref:g} rpm, tải {trace.load_fraction:g} TN",
+    fig, axes = plt.subplots(
+        3, 2, figsize=(11, 7), sharex="col", layout="constrained"
     )
-    axes[1].set(ylabel=r"$I_q$ (A)")
-    axes[2].set(ylabel=r"$T_e$ (N·m)")
-    for ax in axes:
-        ax.set_xlabel("Thời gian (s)")
-    axes[0].legend()
+    event = traces[0].controller.load_time
+    start = max(0, event - CASE_PRE_LOAD_S)
+    stop = min(traces[0].controller.stop, event + CURRENT_RESPONSE_S)
+    axes[0, 0].set_title("Toàn bộ mô phỏng", pad=12)
+    axes[0, 1].set_title("Chi tiết khi đóng tải", pad=12)
+    for column in range(2):
+        axes[0, column].axhline(
+            traces[0].rpm_ref, color="#445566", linestyle=":", linewidth=1.2
+        )
+    for trace in traces:
+        window = (trace.t >= start) & (trace.t <= stop)
+        elapsed_ms = (trace.t[window] - event) * MILLISECONDS_PER_SECOND
+        style = {
+            "color": METHOD_COLORS[trace.method],
+            "label": trace.method.replace("_", " "),
+            "linestyle": "--" if trace.method == "SMC_BL" else "-",
+            "linewidth": 1.6,
+        }
+        for (full, detail), values in zip(axes, (trace.rpm, trace.Iq, trace.torque)):
+            full.plot(trace.t, values, **style)
+            detail.plot(elapsed_ms, values[window], **style)
+    labels = ("Tốc độ (rpm)", "Dòng q (A)", "Mômen (N·m)")
+    for (full, detail), label in zip(axes, labels):
+        full.set_ylabel(label)
+        for axis, marker in ((full, event), (detail, 0)):
+            axis.axvline(marker, color="#657686", linewidth=1, linestyle="-.")
+            axis.margins(x=0)
+            axis.ticklabel_format(axis="y", style="plain", useOffset=False)
+    axes[2, 0].set_xlabel("Thời gian (s)")
+    axes[2, 1].set_xlabel("Thời gian so với lúc đóng tải (ms)")
+    axes[0, 0].legend(loc="lower right")
     return [_save(fig, directory, "single_case", plt)]

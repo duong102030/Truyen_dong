@@ -15,6 +15,8 @@ import numpy as np
 import run
 from pmsm import Parameters, Trace
 from pmsm.experiments import compare_reference, save_trace, validate
+from pmsm.html_report import write_case_html
+from pmsm.metrics import metric_row
 from pmsm.parameters import load_parameters
 from pmsm.plotting import plot_validation
 from pmsm.simulation import COLUMNS, METHODS
@@ -27,6 +29,45 @@ class Workflows(unittest.TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.output = Path(directory.name)
+
+    def test_case_report_compares_methods_and_load(self) -> None:
+        args = ["run.py", "case", "--output", str(self.output), "--no-plots"]
+        with patch.object(sys, "argv", args), redirect_stdout(io.StringIO()):
+            self.assertEqual(run.main(), 0)
+        html = (self.output / "index.html").read_text(encoding="utf-8")
+        for value in ("100 rpm", "11,25 N·m", "64,589%", "PI ZPE", "SMC BL"):
+            self.assertIn(value, html)
+        for value in ("Nguồn bài báo", "giả thiết triển khai", "<figure", "method_id"):
+            self.assertNotIn(value, html)
+
+    def test_case_report_single_method_with_custom_timing(self) -> None:
+        config = self.output / "custom.json"
+        config.write_text('{"T_N": 8, "load_time": 0.5}', encoding="utf-8")
+        args = [
+            "run.py", "case", "--rpm", "50", "--load", "0.25",
+            "--method", "SMC_BL", "--no-plots", "--config", str(config),
+            "--output", str(self.output),
+        ]
+        with patch.object(sys, "argv", args), redirect_stdout(io.StringIO()):
+            self.assertEqual(run.main(), 0)
+        html = (self.output / "index.html").read_text(encoding="utf-8")
+        for value in ("50 rpm", "25% định mức (2 N·m)", "0,5 s", "SMC BL"):
+            self.assertIn(value, html)
+        self.assertNotIn("PI ZPE", html)
+
+    def test_case_report_zero_baseline_and_escaped_image(self) -> None:
+        trace = Trace(
+            np.zeros((2, len(COLUMNS))), "PI_ZPE", 100, 0, Parameters(), Parameters()
+        )
+        trace.data[:, 0] = [0, 2]
+        trace.data[:, 3] = 100
+        rows = [metric_row(trace)]
+        rows.append({**rows[0], "method_id": METHODS["SMC_BL"]})
+        write_case_html(self.output, rows, ["figures/a&b.png"], Parameters())
+        html = (self.output / "index.html").read_text(encoding="utf-8")
+        self.assertIn('src="figures/a&amp;b.png"', html)
+        self.assertIn("PI ZPE 0,000%", html)
+        self.assertNotIn("thấp hơn", html)
 
     def test_configuration_rejects_invalid_json_and_tail_boundary(self) -> None:
         config = self.output / "config.json"

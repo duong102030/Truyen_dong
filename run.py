@@ -26,7 +26,7 @@ try:
         write_json,
         write_rows,
     )
-    from pmsm.html_report import write_html
+    from pmsm.html_report import write_case_html, write_html
     from pmsm.metrics import HEADERS, metric_row
     from pmsm.parameters import TAIL_DURATION_S, Parameters, load_parameters
     from pmsm.simulation import METHODS, simulate
@@ -189,7 +189,9 @@ def main() -> int:
         meta = _build_metadata(args, p, started)
         write_json(output / "run_metadata.json", meta)
 
-        if args.command != "audit":
+        if args.command == "case":
+            write_case_html(output, rows, figures, p)
+        elif args.command != "audit":
             write_html(output, rows, figures, status, sensitivity_rows)
         write_json(
             output / "run_status.json",
